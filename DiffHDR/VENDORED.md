@@ -21,7 +21,7 @@ a private module name by `../diffhdr_runtime/vendor.py` — see that file for wh
 ## Modifications to the upstream copy
 
 Apache-2.0 §4(b) requires these be stated. Items 1-4 are the minimum needed to make the
-package import inside ComfyUI; item 5 is a memory bug fix. **No model, sampling or
+package import inside ComfyUI; item 5 is a memory bug fix; item 6 is a compatibility fix. **No model, sampling or
 colour logic has been changed**, and no output changes.
 
 1. **Removed directories** (not needed for inference, and each pulled in dependencies
@@ -72,6 +72,16 @@ colour logic has been changed**, and no output changes.
    are cast back to bf16 to compute), so outputs are bit-identical before and after.
    Current DiffSynth-Studio has since replaced this whole VRAM subsystem, so there is no
    upstream fix to take. `tests/test_vram_dtypes.py` fails if a re-vendor drops this.
+
+6. **Attention backends must be callable** — `diffsynth/models/wan_video_dit.py`, the three
+   `*_AVAILABLE` flags at the top (marked `[ComfyUI-DiffHDR]`). Upstream sets each flag
+   from a bare `import`. SeedVR2_VideoUpscaler's `ensure_flash_attn_safe()` registers a
+   stub `flash_attn` module with `flash_attn_func = None` when the real package is
+   missing, so in any ComfyUI that also loads SeedVR2 the import succeeds,
+   `FLASH_ATTN_2_AVAILABLE` is True, and the first attention call fails with
+   `TypeError: 'NoneType' object is not callable`. A flag is now True only when its
+   function is callable, so a stub falls through to SDPA. No change when the real
+   packages are installed. `tests/test_attention_stubs.py` fails if a re-vendor drops this.
 
 No other file has been edited.
 

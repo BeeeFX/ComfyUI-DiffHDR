@@ -30,6 +30,8 @@ SUITES = [
      "sliding-window scheduling and the temporal blend ramp"),
     ("vram dtypes", "test_vram_dtypes.py",
      "DiT and VACE resident in their own dtype (the vendored VACE fp32-upcast fix)"),
+    ("attention stubs", "test_attention_stubs.py",
+     "a stub flash_attn / sageattention from another pack falls back to SDPA"),
     ("runtime", "test_runtime.py",
      "one resident pipeline, freed for real, rebuilt on demand after eviction"),
     ("nodes", "test_nodes.py",
